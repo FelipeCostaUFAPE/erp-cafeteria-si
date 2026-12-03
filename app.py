@@ -2,6 +2,8 @@ import streamlit as st
 from database.connection import testar_conexao
 from services.auth_service import get_current_user, registrar_acesso_usuario
 from views.cadastros_view import render_cadastros
+from views.compras_view import render_compras
+from views.estoque_view import render_estoque
 
 st.set_page_config(
     page_title="ERP Cafeteria & Confeitaria",
@@ -95,6 +97,10 @@ def main():
         render_home(usuario_db)
     elif modulo == "📋 Cadastros":
         render_cadastros()
+    elif modulo == "🛒 Compras":
+        render_compras(usuario_db["email"])
+    elif modulo == "📦 Estoque":
+        render_estoque(usuario_db["email"])
     else:
         st.title(modulo)
         st.info("Módulo em construção — será implementado na próxima etapa.")
