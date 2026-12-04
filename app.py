@@ -1,9 +1,12 @@
+import pandas as pd
 import streamlit as st
-from database.connection import testar_conexao
 from services.auth_service import get_current_user, registrar_acesso_usuario
+from services import estoque_service as est_svc
+from services import financeiro_service as fin_svc
 from views.cadastros_view import render_cadastros
 from views.compras_view import render_compras
 from views.estoque_view import render_estoque
+from views.financeiro_view import render_financeiro
 from views.producao_view import render_producao
 from views.vendas_view import render_vendas
 
@@ -26,30 +29,50 @@ def render_login():
 
 
 def render_home(usuario_db: dict):
-    st.title("☕ Painel Inicial — ERP Cafeteria & Confeitaria")
-    st.success(f"Bem-vindo(a), **{usuario_db['nome']}**! Login Google e banco de dados ativos.")
+    st.title("☕ Painel Executivo — ERP Cafeteria & Confeitaria")
+    st.caption(f"Usuário autenticado: **{usuario_db['nome']}** ({usuario_db['email']})")
 
     try:
-        status = testar_conexao()
-        col1, col2, col3 = st.columns(3)
-        col1.metric("Conexão PostgreSQL (Supabase)", "Conectado")
-        col2.metric("Tabelas Ativas no Banco", status["total_tabelas"])
-        col3.metric("Clientes Cadastrados", status["total_clientes"])
-    except Exception as e:
-        st.error(f"Erro ao consultar o banco de dados: {e}")
+        kpi = fin_svc.resumo_painel_executivo()
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Saldo em Caixa", f"R$ {float(kpi['saldo_caixa']):.2f}")
+        c2.metric("Faturamento em Vendas", f"R$ {float(kpi['faturamento_vendas']):.2f}", f"{kpi['total_vendas']} venda(s)")
+        c3.metric("Contas a Pagar", f"R$ {float(kpi['contas_a_pagar']):.2f}")
+        c4.metric("Contas a Receber", f"R$ {float(kpi['contas_a_receber']):.2f}")
 
-    st.divider()
-    st.subheader("Módulos do Sistema (1ª VA)")
-    st.markdown(
-        """
-        * **Cadastros:** Fornecedores, Clientes, Insumos, Produtos Finais e Fichas Técnicas (Receitas)
-        * **Compras:** Aquisição de insumos com entrada automática no Estoque e conta a pagar no Financeiro
-        * **Produção (Operacional):** Registro de lotes com baixa automática de insumos e entrada de produtos
-        * **Vendas:** Pedidos de clientes com baixa no Estoque, comprovante e lançamento no Financeiro
-        * **Estoque:** Saldos em tempo real, alerta de mínimo e histórico imutável de movimentações
-        * **Financeiro:** Contas a pagar, contas a receber, baixas e fluxo de caixa consolidado
-        """
-    )
+        c5, c6, c7, c8 = st.columns(4)
+        c5.metric("Compras Concluídas", kpi["total_compras"])
+        c6.metric("Ordens de Produção", kpi["total_producoes"])
+        c7.metric("Itens em Alerta de Estoque", kpi["itens_alerta_estoque"])
+        c8.metric("Status do Banco", "Conectado")
+
+        st.divider()
+
+        col_esq, col_dir = st.columns(2)
+        with col_esq:
+            st.subheader("⚠️ Alertas de Reposição de Estoque")
+            criticos = est_svc.listar_saldos_estoque(apenas_abaixo_minimo=True)
+            if not criticos:
+                st.success("Todos os itens ativos estão acima do estoque mínimo.")
+            else:
+                df_crit = pd.DataFrame(criticos)[["nome", "tipo", "estoque_atual", "estoque_minimo", "unidade_medida"]]
+                df_crit.columns = ["Item", "Tipo", "Atual", "Mínimo", "Unid."]
+                st.dataframe(df_crit, use_container_width=True, hide_index=True)
+
+        with col_dir:
+            st.subheader("📅 Próximas Contas Pendentes")
+            pendentes = fin_svc.listar_lancamentos(status="PENDENTE", limite=10)
+            if not pendentes:
+                st.success("Nenhuma conta pendente no Financeiro.")
+            else:
+                df_p = pd.DataFrame(pendentes)
+                df_p["venc"] = pd.to_datetime(df_p["data_vencimento"]).dt.strftime("%d/%m/%Y")
+                df_p = df_p[["tipo", "descricao", "valor", "venc"]]
+                df_p.columns = ["Tipo", "Descrição", "Valor (R$)", "Vencimento"]
+                st.dataframe(df_p, use_container_width=True, hide_index=True)
+
+    except Exception as e:
+        st.error(f"Erro ao carregar indicadores do painel: {e}")
 
 
 def main():
@@ -107,9 +130,8 @@ def main():
         render_vendas(usuario_db["email"])
     elif modulo == "📦 Estoque":
         render_estoque(usuario_db["email"])
-    else:
-        st.title(modulo)
-        st.info("Módulo em construção — será implementado na próxima etapa.")
+    elif modulo == "💰 Financeiro":
+        render_financeiro(usuario_db["email"])
 
 
 if __name__ == "__main__":
