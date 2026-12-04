@@ -4,6 +4,8 @@ from services.auth_service import get_current_user, registrar_acesso_usuario
 from views.cadastros_view import render_cadastros
 from views.compras_view import render_compras
 from views.estoque_view import render_estoque
+from views.producao_view import render_producao
+from views.vendas_view import render_vendas
 
 st.set_page_config(
     page_title="ERP Cafeteria & Confeitaria",
@@ -99,6 +101,10 @@ def main():
         render_cadastros()
     elif modulo == "🛒 Compras":
         render_compras(usuario_db["email"])
+    elif modulo == "🧁 Produção (Operacional)":
+        render_producao(usuario_db["email"])
+    elif modulo == "🛍️ Vendas":
+        render_vendas(usuario_db["email"])
     elif modulo == "📦 Estoque":
         render_estoque(usuario_db["email"])
     else:
