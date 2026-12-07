@@ -56,84 +56,48 @@ def render_login():
 def render_home(usuario_db: dict):
     primeiro_nome = (usuario_db["nome"] or "Gestor").split()[0]
     render_hero_header(
-        titulo=f"Olá, {primeiro_nome} — Visão Geral da Operação",
-        subtitulo="Acompanhe caixa, faturamento, produção e alertas de reposição em tempo real.",
-        badge="Painel Executivo • Conectado ao Supabase",
+        titulo=f"Olá, {primeiro_nome} — Central Operacional",
+        subtitulo="Acompanhe os registros recentes e as pendências da rotina diária pelo menu lateral.",
+        badge="ERP Cafeteria & Confeitaria • Banco Online",
     )
 
     try:
         kpi = fin_svc.resumo_painel_executivo()
-        saldo_caixa = float(kpi["saldo_caixa"])
         alertas_est = int(kpi["itens_alerta_estoque"])
+        total_pendente = float(kpi["contas_a_pagar"]) + float(kpi["contas_a_receber"])
 
         c1, c2, c3, c4 = st.columns(4)
         with c1:
             render_kpi_card(
-                label="Saldo em Caixa",
-                valor=_formatar_moeda(saldo_caixa),
-                subtexto="Receitas pagas − despesas pagas",
-                icone="💵",
-                tom="success" if saldo_caixa >= 0 else "danger",
-            )
-        with c2:
-            render_kpi_card(
-                label="Faturamento Vendas",
-                valor=_formatar_moeda(float(kpi["faturamento_vendas"])),
-                subtexto=f"{kpi['total_vendas']} venda(s) concluída(s)",
+                label="Vendas Registradas",
+                valor=str(kpi["total_vendas"]),
+                subtexto="Pedidos concluídos no balcão/encomenda",
                 icone="🛍️",
                 tom="coffee",
             )
-        with c3:
-            render_kpi_card(
-                label="Contas a Pagar",
-                valor=_formatar_moeda(float(kpi["contas_a_pagar"])),
-                subtexto="Despesas pendentes no Financeiro",
-                icone="📤",
-                tom="warning" if float(kpi["contas_a_pagar"]) > 0 else "neutral",
-            )
-        with c4:
-            render_kpi_card(
-                label="Contas a Receber",
-                valor=_formatar_moeda(float(kpi["contas_a_receber"])),
-                subtexto="Valores futuros a entrar",
-                icone="📥",
-                tom="coffee",
-            )
-
-        st.markdown("<div style='height: 14px'></div>", unsafe_allow_html=True)
-
-        c5, c6, c7, c8 = st.columns(4)
-        with c5:
-            render_kpi_card(
-                label="Compras Concluídas",
-                valor=str(kpi["total_compras"]),
-                subtexto="Entradas de insumos registradas",
-                icone="🛒",
-                tom="neutral",
-            )
-        with c6:
+        with c2:
             render_kpi_card(
                 label="Ordens de Produção",
                 valor=str(kpi["total_producoes"]),
-                subtexto="Lotes produzidos com receita",
+                subtexto=f"{kpi['total_compras']} compra(s) de insumos registrada(s)",
                 icone="🧁",
-                tom="coffee",
+                tom="neutral",
             )
-        with c7:
+        with c3:
             render_kpi_card(
                 label="Alertas de Estoque",
                 valor=str(alertas_est),
-                subtexto="Abaixo do mínimo ou zerados",
+                subtexto="Itens zerados ou abaixo do mínimo",
                 icone="⚠️",
                 tom="danger" if alertas_est > 0 else "success",
             )
-        with c8:
+        with c4:
             render_kpi_card(
-                label="Banco de Dados",
-                valor="Online",
-                subtexto="PostgreSQL • Supabase Cloud",
-                icone="🟢",
-                tom="success",
+                label="Contas Pendentes",
+                valor=_formatar_moeda(total_pendente),
+                subtexto=f"A pagar: {_formatar_moeda(float(kpi['contas_a_pagar']))}",
+                icone="📅",
+                tom="warning" if total_pendente > 0 else "success",
             )
 
         st.markdown("<div style='height: 22px'></div>", unsafe_allow_html=True)
@@ -162,7 +126,7 @@ def render_home(usuario_db: dict):
                 st.dataframe(df_p, use_container_width=True, hide_index=True)
 
     except Exception as e:
-        st.error(f"Erro ao carregar indicadores do painel: {e}")
+        st.error(f"Erro ao carregar a Central Operacional: {e}")
 
 
 def main():
