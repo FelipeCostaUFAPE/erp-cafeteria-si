@@ -2,6 +2,7 @@ import pandas as pd
 import streamlit as st
 from services import cadastros_service as cad_svc
 from services import estoque_service as est_svc
+from views.ui_theme import render_page_header
 
 
 def _set_feedback(mensagem: str) -> None:
@@ -198,7 +199,7 @@ def _render_extrato_movimentacoes() -> None:
 
 
 def render_estoque(usuario_email: str) -> None:
-    st.title("📦 Estoque")
+    render_page_header("📦 Estoque", "Monitore saldos em tempo real, itens críticos e extrato auditável de movimentações.", "Inventário")
     _exibir_feedback()
 
     resumo = est_svc.resumo_estoque()

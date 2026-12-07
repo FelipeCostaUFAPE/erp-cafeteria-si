@@ -3,6 +3,7 @@ import pandas as pd
 import streamlit as st
 from services import cadastros_service as cad_svc
 from services import vendas_service as vend_svc
+from views.ui_theme import render_page_header
 
 FORMAS_PAGAMENTO = ["PIX", "DINHEIRO", "DEBITO", "CREDITO", "BOLETO"]
 
@@ -287,7 +288,7 @@ def _render_historico_vendas(usuario_email: str) -> None:
 
 
 def render_vendas(usuario_email: str) -> None:
-    st.title("🛍️ Vendas")
+    render_page_header("🛍️ Vendas", "Registre pedidos, emita comprovantes e integre automaticamente estoque e receitas.", "Frente Comercial")
     _exibir_feedback()
 
     tab_nova, tab_hist = st.tabs(["🛒 Nova Venda", "📜 Histórico e Comprovantes"])

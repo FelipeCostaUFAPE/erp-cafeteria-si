@@ -2,6 +2,7 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 from services import financeiro_service as fin_svc
+from views.ui_theme import render_page_header
 
 FORMAS_PAGAMENTO = ["PIX", "DINHEIRO", "DEBITO", "CREDITO", "BOLETO"]
 CATEGORIAS_DESPESA = [
@@ -300,7 +301,7 @@ def _render_lancamento_manual(usuario_email: str) -> None:
 
 
 def render_financeiro(usuario_email: str) -> None:
-    st.title("💰 Financeiro")
+    render_page_header("💰 Financeiro", "Controle fluxo de caixa, baixas de contas a pagar/receber e despesas operacionais.", "Controladoria")
     _exibir_feedback()
 
     tab_fluxo, tab_baixas, tab_manual = st.tabs(

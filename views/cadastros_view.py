@@ -1,6 +1,7 @@
 import pandas as pd
 import streamlit as st
 from services import cadastros_service as svc
+from views.ui_theme import render_page_header
 
 UNIDADES = ["un", "kg", "g", "L", "ml", "pct", "cx"]
 CATEGORIAS_INSUMO = [
@@ -387,7 +388,7 @@ def _render_tab_fichas_tecnicas() -> None:
 
 
 def render_cadastros() -> None:
-    st.title("📋 Cadastros")
+    render_page_header("📋 Cadastros", "Gerencie fornecedores, clientes, insumos, produtos finais e fichas técnicas.", "Base de Dados")
     _exibir_feedback()
 
     tab_forn, tab_cli, tab_itens, tab_fichas = st.tabs(

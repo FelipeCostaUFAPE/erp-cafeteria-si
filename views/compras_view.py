@@ -3,6 +3,7 @@ import pandas as pd
 import streamlit as st
 from services import cadastros_service as cad_svc
 from services import compras_service as comp_svc
+from views.ui_theme import render_page_header
 
 FORMAS_PAGAMENTO = ["PIX", "BOLETO", "DINHEIRO", "DEBITO", "CREDITO"]
 
@@ -227,7 +228,7 @@ def _render_historico_compras(usuario_email: str) -> None:
 
 
 def render_compras(usuario_email: str) -> None:
-    st.title("🛒 Compras")
+    render_page_header("🛒 Compras", "Registre aquisições com entrada automática no estoque, recálculo de custo e conta a pagar.", "Suprimentos")
     _exibir_feedback()
 
     tab_nova, tab_hist = st.tabs(["➕ Nova Compra", "📜 Histórico e Estornos"])
