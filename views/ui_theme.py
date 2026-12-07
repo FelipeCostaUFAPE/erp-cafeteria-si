@@ -47,6 +47,10 @@ header[data-testid="stHeader"] {
     visibility: hidden;
 }
 
+.stAppDeployButton {
+    display: none !important;
+}
+
 /* Área principal com respiro confortável */
 .block-container {
     padding-top: 2.2rem !important;
@@ -498,23 +502,18 @@ section[data-testid="stSidebar"] .stButton > button:active {
 .erp-sidebar-brand {
     background: linear-gradient(135deg, #4A3222 0%, #6F4E37 100%);
     border-radius: 16px;
-    padding: 1.1rem 1.15rem;
+    padding: 0.95rem 1rem;
     color: #FFFFFF;
-    margin-bottom: 1rem;
+    margin-bottom: 0.85rem;
+    text-align: center;
     box-shadow: 0 8px 20px rgba(74, 50, 34, 0.18);
 }
 
 .erp-sidebar-brand-title {
-    font-size: 1.05rem;
+    font-size: 1.08rem;
     font-weight: 800;
     letter-spacing: -0.01em;
     color: #FFFFFF;
-}
-
-.erp-sidebar-brand-sub {
-    font-size: 0.75rem;
-    color: rgba(255, 245, 235, 0.78);
-    margin-top: 2px;
 }
 
 .erp-user-card {
@@ -585,11 +584,13 @@ section[data-testid="stSidebar"] .stButton > button:active {
     margin-bottom: 0.9rem;
 }
 
-.erp-login-banner h1 {
-    margin: 0 !important;
-    font-size: 1.55rem !important;
-    font-weight: 800 !important;
-    color: #FFFFFF !important;
+.erp-login-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
 }
 
 .erp-login-banner p {
@@ -677,7 +678,6 @@ def render_sidebar_identity(nome: str, email: str) -> None:
         f"""
 <div class="erp-sidebar-brand">
     <div class="erp-sidebar-brand-title">☕ ERP Cafeteria</div>
-    <div class="erp-sidebar-brand-sub">Gestão Integrada • UFAPE SI</div>
 </div>
 <div class="erp-user-card">
     <div class="erp-user-avatar">{html.escape(iniciais)}</div>
@@ -697,12 +697,11 @@ def render_login_card() -> None:
 <div class="erp-login-card">
     <div class="erp-login-banner">
         <div class="erp-login-logo">☕</div>
-        <h1>ERP Cafeteria & Confeitaria</h1>
-        <p>Sistema Integrado de Gestão — Sistemas de Informação (UFAPE 2026.2)</p>
+        <div class="erp-login-title">ERP Cafeteria & Confeitaria</div>
+        <p>Sistema de Gestão</p>
     </div>
     <div class="erp-login-body">
-        Acesse os módulos de <strong>Cadastros, Compras, Produção, Vendas, Estoque e Financeiro</strong>
-        com rastreabilidade em tempo real usando sua conta Google autorizada.
+        Entre com sua conta Google autorizada para acessar o sistema.
     </div>
 </div>
         """,

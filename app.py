@@ -49,16 +49,16 @@ def render_login():
     _, col_centro, _ = st.columns([1.2, 1.8, 1.2])
     with col_centro:
         render_login_card()
-        if st.button("🔐 Entrar com Google", type="primary", use_container_width=True):
+        if st.button("Entrar com Google", type="primary", use_container_width=True):
             st.login()
 
 
 def render_home(usuario_db: dict):
     primeiro_nome = (usuario_db["nome"] or "Gestor").split()[0]
     render_hero_header(
-        titulo=f"Olá, {primeiro_nome} — Central Operacional",
-        subtitulo="Acompanhe os registros recentes e as pendências da rotina diária pelo menu lateral.",
-        badge="ERP Cafeteria & Confeitaria • Banco Online",
+        titulo=f"Olá, {primeiro_nome}",
+        subtitulo="Acompanhe os registros recentes e as pendências da rotina diária.",
+        badge="Central Operacional",
     )
 
     try:
