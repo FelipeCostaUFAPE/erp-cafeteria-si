@@ -38,7 +38,7 @@ html, body, [class*="css"], .stApp {
     background: linear-gradient(180deg, #FCF9F5 0%, #F7F1E8 100%);
 }
 
-/* Deixa a barra superior transparente sem esconder o botão de recolher sidebar */
+/* Barra superior transparente mantendo o botão de recolher sidebar */
 header[data-testid="stHeader"] {
     background: transparent !important;
 }
@@ -58,6 +58,12 @@ header[data-testid="stHeader"] {
     max-width: 1360px;
 }
 
+/* Remove elementos antigos esmaecidos ("fantasma") durante reruns na área principal */
+section[data-testid="stMain"] [data-stale="true"],
+.main [data-stale="true"] {
+    display: none !important;
+}
+
 /* =========================
    SIDEBAR MODERNA (BOTÕES)
    ========================= */
@@ -73,12 +79,10 @@ section[data-testid="stSidebar"] .block-container {
     padding-right: 1.1rem !important;
 }
 
-/* Espaçamento uniforme entre os botões do menu */
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
     gap: 0.45rem !important;
 }
 
-/* Base comum: largura 100%, altura fixa e conteúdo centralizado */
 section[data-testid="stSidebar"] .stButton > button {
     width: 100% !important;
     min-height: 44px !important;
@@ -98,7 +102,6 @@ section[data-testid="stSidebar"] .stButton > button {
         border-color 0.22s ease !important;
 }
 
-/* Efeito sutil de brilho passando no hover */
 section[data-testid="stSidebar"] .stButton > button::after {
     content: "";
     position: absolute;
@@ -121,7 +124,6 @@ section[data-testid="stSidebar"] .stButton > button:hover::after {
     left: 140%;
 }
 
-/* Botões inativos do menu */
 section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
     background: rgba(255, 255, 255, 0.62) !important;
     color: var(--coffee-900) !important;
@@ -136,7 +138,6 @@ section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
     box-shadow: 0 6px 16px rgba(74, 50, 34, 0.11) !important;
 }
 
-/* Botão ativo (módulo selecionado) */
 section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
     background: linear-gradient(135deg, #6F4E37 0%, #4A3222 100%) !important;
     color: #FFFFFF !important;
@@ -149,7 +150,6 @@ section[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover {
     box-shadow: 0 8px 20px rgba(74, 50, 34, 0.34) !important;
 }
 
-/* Feedback de clique */
 section[data-testid="stSidebar"] .stButton > button:active {
     transform: scale(0.98) !important;
 }
@@ -161,41 +161,129 @@ section[data-testid="stSidebar"] .stButton > button:active {
 }
 
 /* =========================
-   ABAS (SEGMENTED PILLS)
+   ABAS EM PÍLULA + ANIMAÇÃO
    ========================= */
-.stTabs [data-baseweb="tab-list"] {
-    background: #EFE7DC;
-    padding: 5px;
-    border-radius: 14px;
-    gap: 6px;
-    border: 1px solid #E5D9CA;
-    margin-bottom: 1.25rem;
-}
-
-.stTabs [data-baseweb="tab"] {
-    border-radius: 10px !important;
-    padding: 0.55rem 1.1rem !important;
-    font-weight: 600 !important;
-    font-size: 0.9rem !important;
-    color: var(--text-muted) !important;
+.stTabs [role="tablist"],
+[data-testid="stTabs"] [role="tablist"] {
+    gap: 8px !important;
+    padding: 4px 0 10px 0 !important;
     background: transparent !important;
-    border: none !important;
-    transition: all 0.2s ease;
+    margin-bottom: 1rem !important;
+    align-items: center !important;
 }
 
-.stTabs [data-baseweb="tab"]:hover {
-    color: var(--coffee-900) !important;
-    background: rgba(255, 255, 255, 0.55) !important;
+.stTabs [role="tablist"] [aria-selected],
+[data-testid="stTabs"] [role="tablist"] [aria-selected] {
+    width: fit-content !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0.42rem 1.05rem !important;
+    margin-bottom: 0 !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.72) !important;
+    border: 1px solid #E5D9CA !important;
+    color: var(--text-muted) !important;
+    transition:
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.22s ease,
+        color 0.2s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease,
+        filter 0.2s ease !important;
 }
 
-.stTabs [aria-selected="true"] {
+.stTabs [role="tablist"] [aria-selected] p,
+[data-testid="stTabs"] [role="tablist"] [aria-selected] p {
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    color: inherit !important;
+    margin: 0 !important;
+    line-height: 1.25 !important;
+}
+
+/* Hover apenas nas abas não selecionadas */
+.stTabs [role="tablist"] [aria-selected="false"]:hover,
+[data-testid="stTabs"] [role="tablist"] [aria-selected="false"]:hover {
     background: #FFFFFF !important;
-    color: var(--coffee-800) !important;
-    box-shadow: 0 2px 10px rgba(44, 30, 24, 0.08) !important;
+    border-color: var(--coffee-500) !important;
+    color: var(--coffee-900) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(74, 50, 34, 0.08) !important;
 }
 
-.stTabs [data-baseweb="tab-highlight"] {
+/* Aba selecionada */
+.stTabs [role="tablist"] [aria-selected="true"],
+[data-testid="stTabs"] [role="tablist"] [aria-selected="true"] {
+    background: linear-gradient(135deg, #6F4E37 0%, #4A3222 100%) !important;
+    border-color: transparent !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 5px 14px rgba(74, 50, 34, 0.24) !important;
+}
+
+/* Mantém o degradê marrom e texto branco ao passar o mouse na aba ativa */
+.stTabs [role="tablist"] [aria-selected="true"]:hover,
+[data-testid="stTabs"] [role="tablist"] [aria-selected="true"]:hover {
+    background: linear-gradient(135deg, #6F4E37 0%, #4A3222 100%) !important;
+    border-color: transparent !important;
+    color: #FFFFFF !important;
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 7px 18px rgba(74, 50, 34, 0.30) !important;
+}
+
+.stTabs [role="tablist"] [aria-selected="true"] *,
+[data-testid="stTabs"] [role="tablist"] [aria-selected="true"] * {
+    color: #FFFFFF !important;
+}
+
+/* Remove as linhas (indicador marrom da aba ativa e linha cinza inferior) */
+.stTabs [data-baseweb="tab-highlight"],
+[data-testid="stTabs"] [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab-border"],
+[data-testid="stTabs"] [data-baseweb="tab-border"],
+.stTabs [role="tablist"] > div:empty,
+[data-testid="stTabs"] [role="tablist"] > div:empty,
+.stTabs [role="tablist"] + div:empty,
+[data-testid="stTabs"] [role="tablist"] + div:empty,
+.stTabs [role="tablist"] [aria-selected] > div:empty,
+.stTabs [role="tablist"] [aria-selected] > span:empty {
     display: none !important;
+    height: 0 !important;
+    background: transparent !important;
+}
+
+.stTabs [role="tablist"]::before,
+.stTabs [role="tablist"]::after,
+.stTabs [role="tablist"] [aria-selected]::before,
+.stTabs [role="tablist"] [aria-selected]::after,
+[data-testid="stTabs"] [role="tablist"]::before,
+[data-testid="stTabs"] [role="tablist"]::after,
+[data-testid="stTabs"] [role="tablist"] [aria-selected]::before,
+[data-testid="stTabs"] [role="tablist"] [aria-selected]::after {
+    display: none !important;
+    content: none !important;
+}
+
+[data-testid="stTabs"] [role="tablist"],
+[data-testid="stTabs"] :has(> [role="tablist"]) {
+    border-bottom: none !important;
+    box-shadow: none !important;
+}
+
+@keyframes erpTabFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stTabs [role="tabpanel"],
+[data-testid="stTabs"] [role="tabpanel"] {
+    animation: erpTabFadeIn 0.24s ease-out;
 }
 
 /* =========================
@@ -231,7 +319,7 @@ section[data-testid="stSidebar"] .stButton > button:active {
 }
 
 /* =========================
-   FORMULÁRIOS, EXPANDERS E TABELAS
+   FORMULÁRIOS, EXPANDERS, TABELAS E GRÁFICOS
    ========================= */
 [data-testid="stForm"] {
     background: var(--surface);
@@ -263,25 +351,90 @@ section[data-testid="stSidebar"] .stButton > button:active {
     box-shadow: 0 4px 16px rgba(44, 30, 24, 0.035);
 }
 
+[data-testid="stVegaLiteChart"] {
+    background: var(--surface) !important;
+    border: 1px solid #EAE0D5 !important;
+    border-radius: 16px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    box-shadow: 0 4px 18px rgba(44, 30, 24, 0.04) !important;
+}
+
 /* =========================
-   INPUTS E SELECTS
+   INPUTS E SELECTS (BORDA ÚNICA E ALTURA CONFORTÁVEL)
    ========================= */
+/* Remove bordas e fundos duplicados nos elementos internos */
+.stTextInput [data-baseweb="base-input"],
+.stNumberInput [data-baseweb="base-input"],
+.stDateInput [data-baseweb="base-input"],
+.stTextArea [data-baseweb="base-input"],
 .stTextInput input,
 .stNumberInput input,
 .stDateInput input,
-.stTextArea textarea,
-.stSelectbox [data-baseweb="select"] > div {
-    background-color: #FCFBF9 !important;
-    border: 1px solid #DFD3C5 !important;
-    border-radius: 10px !important;
+.stTextArea textarea {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
     color: var(--coffee-900) !important;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.stTextInput input:focus,
-.stNumberInput input:focus,
-.stDateInput input:focus,
-.stTextArea textarea:focus,
+/* Container externo único para todos os campos */
+.stTextInput [data-baseweb="input"],
+.stNumberInput [data-baseweb="input"],
+.stDateInput [data-baseweb="input"],
+.stSelectbox [data-baseweb="select"] > div {
+    min-height: 46px !important;
+    background-color: #FCFBF9 !important;
+    border: 1px solid #DDD0C1 !important;
+    border-radius: 11px !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
+}
+
+.stSelectbox [data-baseweb="select"] > div {
+    align-items: center !important;
+    padding-left: 0.35rem !important;
+}
+
+.stTextArea [data-baseweb="textarea"] {
+    background-color: #FCFBF9 !important;
+    border: 1px solid #DDD0C1 !important;
+    border-radius: 11px !important;
+    box-shadow: none !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
+}
+
+/* Espaçamento interno do texto nos campos mais altos */
+.stTextInput input,
+.stNumberInput input,
+.stDateInput input {
+    min-height: 44px !important;
+    padding: 0.55rem 0.9rem !important;
+    font-size: 0.94rem !important;
+}
+
+/* Botões - / + do NumberInput alinhados à nova altura */
+.stNumberInput [data-baseweb="input"] button {
+    height: 44px !important;
+    background: transparent !important;
+    border: none !important;
+    border-left: 1px solid #EAE0D5 !important;
+    border-radius: 0 !important;
+    color: var(--coffee-800) !important;
+}
+
+.stNumberInput [data-baseweb="input"] button:hover {
+    background: #F4ECE2 !important;
+}
+
+/* Foco único e limpo */
+.stTextInput [data-baseweb="input"]:focus-within,
+.stNumberInput [data-baseweb="input"]:focus-within,
+.stDateInput [data-baseweb="input"]:focus-within,
+.stTextArea [data-baseweb="textarea"]:focus-within,
 .stSelectbox [data-baseweb="select"] > div:focus-within {
     border-color: var(--coffee-700) !important;
     box-shadow: 0 0 0 3px rgba(111, 78, 55, 0.14) !important;
@@ -297,6 +450,7 @@ section[data-testid="stSidebar"] .stButton > button:active {
     color: #FFFFFF !important;
     border: none !important;
     border-radius: 11px !important;
+    min-height: 44px !important;
     font-weight: 600 !important;
     padding: 0.6rem 1.25rem !important;
     box-shadow: 0 4px 14px rgba(74, 50, 34, 0.24) !important;
@@ -316,6 +470,7 @@ section[data-testid="stSidebar"] .stButton > button:active {
     color: var(--coffee-800) !important;
     border: 1px solid #DDD0C1 !important;
     border-radius: 11px !important;
+    min-height: 44px !important;
     font-weight: 600 !important;
     transition: all 0.15s ease !important;
 }

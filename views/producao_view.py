@@ -202,7 +202,7 @@ def render_producao(usuario_email: str) -> None:
     render_page_header("🧁 Produção (Operacional)", "Execute lotes pela ficha técnica com baixa automática de insumos e entrada do produto final.", "Chão de Fábrica")
     _exibir_feedback()
 
-    tab_nova, tab_hist = st.tabs(["🔥 Nova Ordem de Produção", "📜 Histórico e Estornos"])
+    tab_nova, tab_hist = st.tabs(["📝 Nova Ordem de Produção", "📜 Histórico e Estornos"])
     with tab_nova:
         _render_nova_producao(usuario_email)
     with tab_hist:

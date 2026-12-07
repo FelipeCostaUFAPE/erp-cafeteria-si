@@ -149,14 +149,82 @@ def _render_fluxo_e_extrato() -> None:
     if categorias:
         df_cat = pd.DataFrame(categorias)
         df_cat["total"] = df_cat["total"].astype(float)
-        df_pivot = df_cat.pivot_table(
-            index="categoria",
-            columns="tipo",
-            values="total",
-            aggfunc="sum",
-            fill_value=0.0,
-        )
-        st.bar_chart(df_pivot)
+
+        spec_grafico = {
+            "background": "transparent",
+            "autosize": {"type": "fit", "contains": "padding"},
+            "height": 340,
+            "padding": {"top": 24, "left": 24, "right": 28, "bottom": 20},
+            "mark": {
+                "type": "bar",
+                "cornerRadiusTopLeft": 8,
+                "cornerRadiusTopRight": 8,
+            },
+            "encoding": {
+                "x": {
+                    "field": "categoria",
+                    "type": "nominal",
+                    "title": None,
+                    "scale": {"paddingInner": 0.35, "paddingOuter": 0.25},
+                    "axis": {
+                        "labelAngle": 0,
+                        "labelFont": "Plus Jakarta Sans",
+                        "labelFontSize": 12,
+                        "labelColor": "#2C1E18",
+                        "labelLimit": 220,
+                        "labelPadding": 10,
+                        "domainColor": "#E6DACB",
+                        "tickSize": 0,
+                    },
+                },
+                "xOffset": {"field": "tipo"},
+                "y": {
+                    "field": "total",
+                    "type": "quantitative",
+                    "title": "Valor (R$)",
+                    "axis": {
+                        "format": ",.2f",
+                        "labelFont": "Plus Jakarta Sans",
+                        "labelFontSize": 11,
+                        "labelColor": "#756054",
+                        "titleFont": "Plus Jakarta Sans",
+                        "titleFontSize": 12,
+                        "titleColor": "#756054",
+                        "titlePadding": 10,
+                        "gridColor": "#F0E8DE",
+                        "domain": False,
+                        "tickSize": 0,
+                    },
+                },
+                "color": {
+                    "field": "tipo",
+                    "type": "nominal",
+                    "title": None,
+                    "scale": {
+                        "domain": ["RECEITA", "DESPESA"],
+                        "range": ["#2E7D5B", "#6F4E37"],
+                    },
+                    "legend": {
+                        "orient": "top",
+                        "direction": "horizontal",
+                        "labelFont": "Plus Jakarta Sans",
+                        "labelFontSize": 12,
+                        "labelColor": "#2C1E18",
+                        "symbolType": "circle",
+                        "offset": 14,
+                    },
+                },
+                "tooltip": [
+                    {"field": "categoria", "type": "nominal", "title": "Categoria"},
+                    {"field": "tipo", "type": "nominal", "title": "Tipo"},
+                    {"field": "total", "type": "quantitative", "title": "Total (R$)", "format": ",.2f"},
+                ],
+            },
+            "config": {
+                "view": {"stroke": None},
+            },
+        }
+        st.vega_lite_chart(df_cat, spec_grafico, use_container_width=True)
 
 
 def _render_baixas_pendentes() -> None:
